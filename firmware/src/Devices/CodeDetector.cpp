@@ -19,8 +19,8 @@ CodeDetector* CodeDetector::instance = NULL;
  */
 CodeDetector::CodeDetector(uint8_t pin1, uint8_t pin2, uint8_t pin3, uint8_t pin4, uint8_t pin5)
     : CODE_PINS{pin1, pin2, pin3, pin4, pin5},
-      MIN_THRESHOLD(20),
-      MAX_THRESHOLD(28),
+      MIN_THRESHOLD(6),
+      MAX_THRESHOLD(8),
       TIME_WAIT_MS(200),
       activeCode(0),
       currentCode(0),
@@ -195,10 +195,44 @@ void CodeDetector::printRawValues(bool codeChanged, bool displayChangesOnly) {
             Serial.print(F("0 "));
         } else if (rawValue[i] >= MAX_THRESHOLD) {
             Serial.print(F("1 "));
+        } else {
+            Serial.print(F("- "));  // dead band: bit keeps its previous value
         }
     }
 
-    printf("  |  %2d = %2d\n", activeCode, activeCodeMirrored);
+    printf("  |  %2d = %2d  ", activeCode, activeCodeMirrored);
+    printCardName(activeCode);
+    Serial.println();
+}
+
+//-----------------------------------------------------------------------------
+
+/**
+ * @brief CodeDetector::printCardName print the name of the card for a code (mirrors Card::playCard).
+ * @param code active code whose card name should be printed.
+ */
+void CodeDetector::printCardName(uint8_t code) {
+    switch (code) {
+        case CODE_1:  Serial.print(F("Hochdruck -10")); break;
+        case CODE_2:  Serial.print(F("Hochdruck -20")); break;
+        case CODE_3:  Serial.print(F("Kurswechsel -30")); break;
+        case CODE_4:  Serial.print(F("Engelsbote -30")); break;
+        case CODE_5:  Serial.print(F("Blockierung")); break;
+        case CODE_6:  Serial.print(F("Tiefdruck +20")); break;
+        case CODE_7:  Serial.print(F("Tiefdruck +30")); break;
+        case CODE_9:  Serial.print(F("Kurswechsel +40")); break;
+        case CODE_10: Serial.print(F("Teufelsbote +40")); break;
+        case CODE_11: Serial.print(F("Weltuntergang")); break;
+        case CODE_13: Serial.print(F("Zwiegespalten +/- 50")); break;
+        case CODE_14: Serial.print(F("Berg und Tal 20")); break;
+        case CODE_27: Serial.print(F("Yin Yan")); break;
+        case CODE_15: Serial.print(F("1 Spieler")); break;
+        case CODE_17: Serial.print(F("2 Spieler")); break;
+        case CODE_19: Serial.print(F("3 Spieler")); break;
+        case CODE_21: Serial.print(F("4 Spieler")); break;
+        case CODE_23: Serial.print(F("5 Spieler")); break;
+        default:      Serial.print(F("-")); break;
+    }
 }
 
 //-----------------------------------------------------------------------------

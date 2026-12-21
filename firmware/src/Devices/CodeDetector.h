@@ -25,6 +25,7 @@ public:
 #ifdef DETECTOR_CALIBRATION
     void printRawValues(bool codeChanged, bool displayChangesOnly);
     void printCodeBits(uint8_t code);
+    void printCardName(uint8_t code);
 #endif
 
 protected:
